@@ -1,5 +1,8 @@
 # Constraints
 
-- The Rex plugin runtime uses Lua 5.1.
-- Repository management behavior and integration with Rex are not yet defined.
-- Check Rex documentation before relying on runtime APIs.
+- Rex runs plugin configuration in Lua 5.1 and requires a client with multi-select prompts.
+- The focused terminal must be on the same server as the plugin action.
+- `rex` and `git` must be available on the server's `PATH`.
+- The manifest parser implements only the documented subset of YAML.
+- Git authentication and host verification must work without interactive input.
+- Existing checkouts are deleted only when they pass the documented safety checks.
