@@ -1,0 +1,22 @@
+name: Bug report
+description: Report a problem with rex-umbrella.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and errors
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Rex and operating system versions
+    validations:
+      required: true
