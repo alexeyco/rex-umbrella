@@ -3,10 +3,11 @@ local notification_fails = false
 local worker_fails = false
 local shown, notification
 local items = {
-  { path = "one", status = "Cloned" },
-  { path = "two", status = "Deleted" },
-  { path = "three", status = "Skipped", reason = "Local changes" },
-  { path = "four", status = "Error", reason = "Authentication failed" },
+  { path = "one", status = "Updated" },
+  { path = "two", status = "Cloned" },
+  { path = "three", status = "Deleted" },
+  { path = "four", status = "Skipped", reason = "Local changes" },
+  { path = "five", status = "Error", reason = "Authentication failed" },
 }
 
 dofile = function(path)
@@ -30,8 +31,8 @@ rex = {
       assert(value.items[1].id == "worker-error")
       return "{}"
     end
-    assert(value.items[1].id == "one" and value.items[1].detail == "Cloned")
-    assert(value.items[3].detail == "Skipped: Local changes")
+    assert(value.items[1].id == "one" and value.items[1].detail == "Updated")
+    assert(value.items[4].detail == "Skipped: Local changes")
     return "{}"
   end },
   exec = function(argv)
@@ -47,7 +48,8 @@ rex = {
 }
 
 original_dofile("lua/worker.lua")
-assert(shown and notification:find("Cloned: 1", 1, true) and notification:find("Deleted: 1", 1, true))
+assert(shown and notification:find("Updated: 1", 1, true) and notification:find("Cloned: 1", 1, true))
+assert(notification:find("Deleted: 1", 1, true))
 assert(notification:find("Skipped: 1", 1, true) and notification:find("Failed: 1", 1, true))
 notification_fails, shown = true, false
 original_dofile("lua/worker.lua")

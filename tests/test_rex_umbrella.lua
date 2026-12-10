@@ -68,31 +68,38 @@ local function first(options)
   assert(not options.items[3].selected and options.items[3].detail == nil)
 end
 
--- Leaving the preselected repositories unchanged has no effects.
+-- Leaving the preselected repositories unchanged plans only their updates.
 reset()
 steps = { { check = first, choices = { "rex/alpha", "rex/bravo" } } }
 action(context)
-assert(not started and #steps == 0)
+assert(started and #steps == 0 and #encoded.repos == 2)
+assert(encoded.repos[1].operation == "pull" and encoded.repos[1].repo.path == "rex/alpha")
+assert(encoded.repos[2].operation == "pull" and encoded.repos[2].repo.path == "rex/bravo")
 
--- Selecting a missing repository starts only its clone without a second picker.
+-- Selecting a missing repository also updates the unchanged checkouts.
 reset()
 steps = { { check = first, choices = { "rex/alpha", "rex/bravo", "go/charlie" } } }
 action(context)
-assert(started and #steps == 0 and #encoded.repos == 1)
-assert(encoded.repos[1].operation == "clone" and encoded.repos[1].repo.path == "go/charlie")
+assert(started and #steps == 0 and #encoded.repos == 3)
+assert(encoded.repos[1].operation == "pull" and encoded.repos[1].repo.path == "rex/alpha")
+assert(encoded.repos[2].operation == "pull" and encoded.repos[2].repo.path == "rex/bravo")
+assert(encoded.repos[3].operation == "clone" and encoded.repos[3].repo.path == "go/charlie")
 
 -- Changes from different groups appear together and can be individually declined.
 reset()
 steps = {
   { check = first, choices = { "rex/bravo", "go/charlie" } },
   { check = function(options)
-      assert(options.multiple and #options.items == 2)
+      assert(options.multiple and #options.items == 3)
       assert(options.items[1].id == "rex/alpha" and options.items[1].detail == "Delete" and options.items[1].selected)
-      assert(options.items[2].id == "go/charlie" and options.items[2].detail == "Clone" and options.items[2].selected)
-    end, choices = { "go/charlie" } },
+      assert(options.items[2].id == "rex/bravo" and options.items[2].detail == "Pull" and options.items[2].selected)
+      assert(options.items[3].id == "go/charlie" and options.items[3].detail == "Clone" and options.items[3].selected)
+    end, choices = { "rex/bravo", "go/charlie" } },
 }
 action(context)
-assert(#steps == 0 and started and #encoded.repos == 1 and encoded.repos[1].operation == "clone")
+assert(#steps == 0 and started and #encoded.repos == 2)
+assert(encoded.repos[1].operation == "pull" and encoded.repos[1].repo.path == "rex/bravo")
+assert(encoded.repos[2].operation == "clone" and encoded.repos[2].repo.path == "go/charlie")
 
 -- Confirming an empty first selection plans deletion of every existing checkout.
 reset()
