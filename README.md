@@ -40,9 +40,9 @@ The prototype accepts the block-list format above with two-space indentation, co
 
 ## Synchronization
 
-Existing directories are selected initially. Adjust the selection and confirm. Newly selected missing repositories are cloned. Existing repositories whose selection was removed are candidates for deletion; repositories whose selection did not change are not modified. When deletion is requested, a second picker shows every planned clone and deletion. Remove individual operations from that picker if needed, then confirm the remaining operations. Cancelling either picker makes no changes.
+Existing directories are selected initially. Adjust the selection and confirm. Newly selected missing repositories are cloned. Existing repositories whose selection was removed are candidates for deletion; repositories whose selection did not change are updated with a fast-forward-only pull, and dirty or detached checkouts are skipped and reported. When deletion is requested, a second picker shows every planned clone, pull, and deletion. Remove individual operations from that picker if needed, then confirm the remaining operations. Cancelling either picker makes no changes.
 
-Deletion proceeds only after checks establish that the checkout is safe to remove. Local changes, untracked or ignored files, stashes, nested repositories, additional worktrees, unreachable Git objects, unpublished local work, or an unreachable remote cause deletion to be skipped. The plugin fetches each configured remote and compares local work with freshly advertised remote references. Fetching can update remote-tracking references even when a later check skips deletion. It does not update otherwise unchanged checkouts.
+Deletion proceeds only after checks establish that the checkout is safe to remove. Local changes, untracked or ignored files, stashes, nested repositories, additional worktrees, unreachable Git objects, unpublished local work, or an unreachable remote cause deletion to be skipped. The plugin fetches each configured remote and compares local work with freshly advertised remote references. Fetching can update remote-tracking references even when a later check skips deletion.
 
 These checks do not lock the checkout against other processes. A concurrent change between the last check and deletion can still be lost.
 
