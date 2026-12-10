@@ -95,6 +95,8 @@ local function planned_changes(items, repos, choices)
         operation = item.selected and "delete" or "clone",
         repo = repos[item.id],
       }
+    elseif selected then
+      changes[#changes + 1] = { operation = "pull", repo = repos[item.id] }
     end
   end
 
@@ -113,7 +115,7 @@ local function confirm_changes(changes)
     items[#items + 1] = {
       id = change.repo.path,
       title = change.repo.path,
-      detail = change.operation == "delete" and "Delete" or "Clone",
+      detail = ({ delete = "Delete", clone = "Clone", pull = "Pull" })[change.operation],
       selected = true,
       icon = "folder",
     }

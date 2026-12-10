@@ -50,6 +50,36 @@ function Synchronizer:_clone(repo)
   return "Cloned"
 end
 
+-- Update an existing checkout without rewriting local history.
+function Synchronizer:_pull(repo)
+  local target = self.root .. "/" .. repo.path
+  if not command.exists(target) then
+    return "Skipped", "Path is missing"
+  end
+
+  local head, head_err = command.run(
+    { "git", "symbolic-ref", "--quiet", "--short", "HEAD" }, target)
+  if head_err or head == "" then
+    return "Skipped", "Detached or unknown HEAD"
+  end
+
+  local status, status_err = command.run(
+    { "git", "status", "--porcelain=v1", "--untracked-files=all" }, target)
+  if status_err then
+    return "Skipped", "Could not check worktree"
+  end
+  if status ~= "" then
+    return "Skipped", "Worktree contains changes or untracked files"
+  end
+
+  local _, pull_err = command.run(
+    { "git", "pull", "--ff-only", "--no-rebase", "--", "origin", head }, target, 300)
+  if pull_err then
+    return "Error", pull_err
+  end
+  return "Updated"
+end
+
 -- Apply independent changes and return { path, status, reason } records.
 -- An unexpected failure is reported for that repository; later changes continue.
 function Synchronizer:apply(changes)
@@ -59,6 +89,8 @@ function Synchronizer:apply(changes)
     local function apply_change()
       if change.operation == "clone" then
         return self:_clone(change.repo)
+      elseif change.operation == "pull" then
+        return self:_pull(change.repo)
       elseif change.operation == "delete" then
         return Deletion.new(self.root, change.repo):remove()
       end

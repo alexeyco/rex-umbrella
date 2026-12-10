@@ -10,7 +10,7 @@ When the manifest is missing, malformed, contains an unsupported construct, or s
 
 ## Synchronization
 
-When a missing checkout is newly selected, the plugin clones its manifest URL into the derived path. When an existing checkout is deselected, the plugin requests its deletion. Unchanged selections cause no operation; a selection of no repositories requests deletion of all existing checkouts in the manifest.
+When a missing checkout is newly selected, the plugin clones its manifest URL into the derived path. When an existing checkout remains selected, the plugin updates it with a fast-forward-only pull of its current branch; a checkout with a dirty worktree, untracked files, or a detached HEAD is skipped and its reason is reported. When an existing checkout is deselected, the plugin requests its deletion. A selection of no repositories requests deletion of all existing checkouts in the manifest.
 
 If any deletion was requested, a confirmation picker lists every planned clone and deletion by path. All operations are selected initially. The user can remove individual operations from the plan, confirm the rest, or cancel without changes.
 

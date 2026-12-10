@@ -30,7 +30,7 @@ end
 
 local function show_results(results)
   local items = {}
-  local counts = { Cloned = 0, Deleted = 0, Skipped = 0, Error = 0 }
+  local counts = { Updated = 0, Cloned = 0, Deleted = 0, Skipped = 0, Error = 0 }
 
   for _, result in ipairs(results) do
     if counts[result.status] then
@@ -44,8 +44,9 @@ local function show_results(results)
     }
   end
 
-  pcall(notify, string.format("Cloned: %d · Deleted: %d · Skipped: %d · Failed: %d",
-    counts.Cloned, counts.Deleted, counts.Skipped, counts.Error))
+  pcall(notify, string.format(
+    "Updated: %d · Cloned: %d · Deleted: %d · Skipped: %d · Failed: %d",
+    counts.Updated, counts.Cloned, counts.Deleted, counts.Skipped, counts.Error))
   show_picker(items)
 end
 
