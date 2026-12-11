@@ -1,5 +1,15 @@
 # rex-umbrella
 
+> **Deprecated.** This was an experimental repository and is no longer
+> maintained. See my other Rex plugins:
+>
+> - [rex-git](https://github.com/alexeyco/rex-git) — opens lazygit for the
+>   focused terminal's Git working tree.
+> - [rex-open-in](https://github.com/alexeyco/rex-open-in) — opens the
+>   focused terminal's directory in an editor from Rex's picker.
+> - [revue](https://github.com/alexeyco/revue) — reviews Git changes from a
+>   coding agent's terminal and sends annotations back to the agent.
+
 A Rex plugin for managing umbrella repositories (less often called [home repositories](https://www.aihero.dev/the-home-repo-pattern)).
 
 From an umbrella repository, open the picker to select repositories. Each item shows its path as `dir/repo`. Existing directories are selected by default and show the current Git branch, or `—` when the branch is unavailable; missing directories are unselected and show no status. Adding a selection clones the repository; removing one requests its deletion. Unchanged selections are left alone.
